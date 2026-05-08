@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { ForwardRefExoticComponent } from "react";
 import {
@@ -28,13 +27,12 @@ const LogoButton = ({ href, icon: Icon }: LogoButtonProps) => (
 export const Profile = () => (
   <div className="mb-6 flex min-w-fit md:mb-0">
     <div>
-      <Image
+      <img
         className="relative h-12 w-12 min-w-12 rounded-full"
         alt="Profile picture"
         src="/profile.jpg"
         width={50}
         height={50}
-        priority
       />
     </div>
     <div className="px-4">

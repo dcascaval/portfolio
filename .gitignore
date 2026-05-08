@@ -21,5 +21,10 @@ yarn.lock
 # MacOS
 .DS_Store
 
-.next/
-.bun.lockb
+# Build output
+dist/
+
+# Wrangler
+.wrangler/
+
+bun.lock

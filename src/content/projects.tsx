@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Project, L, P } from "@/components/Project";
 
 type RegularImageProps = {
@@ -7,13 +6,13 @@ type RegularImageProps = {
 };
 
 const Regular = ({ href, priority }: RegularImageProps) => (
-  <Image
+  <img
     src={href}
     className="dark:hue-rotate-180 dark:invert"
     alt="Project overview image"
     width={1000}
     height={500}
-    priority={priority}
+    loading={priority ? "eager" : "lazy"}
   />
 );
 

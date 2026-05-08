@@ -1,0 +1,9 @@
+{
+  "name": "portfolio",
+  "compatibility_date": "2026-05-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "preview_urls": false
+}

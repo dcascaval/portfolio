@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import clsx from "clsx";
 
 import { Button } from "@/components/ui/button";
@@ -8,13 +8,9 @@ import { resumes } from "@/content/resume";
 
 type PageType = "projects" | "resume";
 
-export default function Home() {
+export default function App() {
   const [page, setPage] = useState<PageType>("projects");
   const [fade, setFade] = useState(false);
-
-  useEffect(() => {
-    document.title = "Dan Cascaval";
-  });
 
   const transition = (target: PageType) => {
     if (target === page) return;
