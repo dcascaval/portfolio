@@ -49,9 +49,113 @@ const AU18 = (
 const Nate = (
   <L href="https://www.linkedin.com/in/nate-holland-683ab76a/">Nate Holland</L>
 );
+const StructureCraft = <L href="https://structurecraft.com/">StructureCraft</L>;
+const Branch = <L href="https://branch3d.com/">Branch</L>;
+const ConceptLite = (
+  <L href="https://concept.branch3d.com/">Branch Concept Lite</L>
+);
 
 export const projects = (
   <>
+    <Project
+      title="Branch Concept (2025-2026)"
+      description="Real-time Interactive Structural Concept Design."
+      image={<Regular href="/branch-concept.png" priority={true} />}
+    >
+      <P>
+        Branch Concept extends Branch Concept Lite to provide a full-featured
+        structural concept design tool usable to deliver real buildings. It
+        offers a dramatically expanded design space, a novel modeling system
+        that meshes smart parametric generation with individual manual
+        refinements; detailed structural calculations and sizing using
+        finite-element analysis with introspection into every structural member
+        and decision; automatic 2D drawing generation; and comparison tools to
+        evaluate across design alternatives; and novel AI features that let
+        users not only have agents manipulate their design, but also use
+        agent-generated code to extend the tool itself.
+      </P>
+      <P>
+        I currently lead the development team of 6. The stack extends beyond
+        Typescript to include WebGPU for high-performance local analysis, and
+        maintains a simple Postgres backend for user authentication and design
+        sharing -- but the core still aims to be a snappy, local-first app. The
+        project is currently in private alpha with a small group of architects
+        and engineers.
+      </P>
+    </Project>
+
+    <Project
+      title="Branch Concept Lite (2025)"
+      description="Real-time Interactive Structural Concept Design."
+      linkText="Live App"
+      linkTarget="concept.branch3d.com"
+      image={<Regular href="/branch-concept-lite.png" priority={true} />}
+    >
+      <P>
+        {ConceptLite} re-envisions what concept-stage structural design can be.
+        The concept design stage is where the highest-leverage decisions get
+        made on a building project, but architects are often flying blind.
+        Branch Concept Lite provides high-level structural feedback instantly --
+        you can push and pull on faces of your building and it will regenerate
+        structural framing, recompute optimal structural sizing, and estimate
+        embodied carbon instantly. While the building is an approximation, the
+        tool provides a number of features to dive in deeper: you can and
+        position individual gridlines, understand structural validity for
+        individual members and bays, and dive in to each individual carbon
+        statistic and understand the levers behind the embodied carbon given
+        your design.
+      </P>
+      <P>
+        While on the {Branch} team, I was the architect and lead developer
+        behind the app. I implemented all of the 3D geometry, interactions,
+        structural computation, and carbon system in a 2.5 month spike to
+        validate our product thesis for Branch Concept. Written in pure
+        Typescript using React Three Fiber, the app runs entirely client-side
+        and local-first: the only feature that uses or needs a server is the
+        ability to share designs between users. The project contained a number
+        of interesting challenges necessitates by its performance and graphical
+        polish goals --- fast rendering of dynamically-changing geometry,
+        transparent rendering, real-time dynamic outlines and soft-shadows, and
+        a custom action system on top of React Three Fiber's events. Branch
+        Concept Lite is entirely free, no login required, and maintains a small
+        but loyal following of architects and engineers who, despite its
+        approximate nature, use it to inform real-world design direction.
+      </P>
+    </Project>
+    <Project
+      title="Branch Detailing (2023-2024)"
+      description="Mass-Timber Fabrication Detailing at Scale."
+      linkText="Live App"
+      linkTarget="https://branch3d.com"
+      image={<Regular href="/branch-detailing.png" priority={true} />}
+    >
+      <P>
+        Branch Detailing spun out of {StructureCraft}'s need to scale their
+        mass-timber fabrication detailing process. StructureCraft operates under
+        a unique, vertically-integrated engineer-build model, where they'll both
+        design and fabricate mass-timber buildings. This allows for optimized
+        designs that make optimal use of mass-timber products, leading to
+        beautiful and efficient structures. In order to make that a reality,
+        they need high-fidelity building models, down to the individual fastener
+        and countersink, to be able to generate fabrication-ready drawings and
+        CNC files.
+      </P>
+      <P>
+        Branch Detailing is written in C# as a plug-in into Rhino. During my
+        time at StructureCraft, I was the technical lead on the team and
+        contributed major components to its development, including interactive
+        manipulation of dynamically-generated Rhino geometry; a custom undo/redo
+        system responding to Rhino's native interactions; algorithms for
+        identifying and auditing differences between unique building components;
+        dynamic blocks that allow parametric, reactive relationships to other
+        elements; a high-performance graphics pipeline, and query language for
+        filtering and selecting modeled elements. Branch Detailing is now used
+        to generate fabrication models for all of StructureCraft's fabrication
+        projects, and has been used to detail over 1M+ square feet of
+        mass-timber construction.
+      </P>
+    </Project>
+
     <Project
       title="CAD Referencing (2022)"
       description="Referring to 3D Elements in Parametric Models."
