@@ -28,3 +28,6 @@ dist/
 .wrangler/
 
 bun.lock
+
+picks
+picks-final

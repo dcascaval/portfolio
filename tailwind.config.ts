@@ -3,6 +3,7 @@ import type { Config } from "tailwindcss";
 const config = {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   prefix: "",
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     container: {
       center: true,
@@ -18,6 +19,11 @@ const config = {
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
+        surface: {
+          DEFAULT: "hsl(var(--surface))",
+          hover: "hsl(var(--surface-hover))",
+        },
+        faint: "hsl(var(--faint))",
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -46,6 +52,10 @@ const config = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+      },
+      transitionTimingFunction: {
+        out: "var(--ease-out)",
+        "in-out": "var(--ease-in-out)",
       },
       borderRadius: {
         lg: "var(--radius)",

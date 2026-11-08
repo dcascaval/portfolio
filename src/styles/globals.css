@@ -1,76 +1,135 @@
 @tailwind base;
-  @tailwind components;
-  @tailwind utilities;
+@tailwind components;
+@tailwind utilities;
 
-  @layer base {
+/*
+  Neutral palette, zero chroma. Hierarchy comes from lightness steps only.
+  Dark mode is not pure black (7%) so cards and inverted media have room below.
+*/
+@layer base {
+  :root {
+    --background: 0 0% 99%;
+    --foreground: 0 0% 9%;
+
+    --surface: 0 0% 96%;
+    --surface-hover: 0 0% 93%;
+
+    --muted-foreground: 0 0% 42%;
+    --faint: 0 0% 70%;
+    --border: 0 0% 88%;
+    --ring: 0 0% 45%;
+
+    --card: var(--surface);
+    --card-foreground: var(--foreground);
+    --popover: var(--background);
+    --popover-foreground: var(--foreground);
+    --primary: var(--foreground);
+    --primary-foreground: var(--background);
+    --secondary: var(--surface);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--surface);
+    --accent: var(--surface-hover);
+    --accent-foreground: var(--foreground);
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 98%;
+    --input: var(--border);
+
+    --radius: 0.5rem;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
     :root {
-      --background: 0 0% 100%;
-      --foreground: 240 10% 3.9%;
+      --background: 0 0% 7%;
+      --foreground: 0 0% 92%;
 
-      --card: 0 0% 100%;
-      --card-foreground: 240 10% 3.9%;
+      --surface: 0 0% 10%;
+      --surface-hover: 0 0% 13.5%;
 
-      --popover: 0 0% 100%;
-      --popover-foreground: 240 10% 3.9%;
+      --muted-foreground: 0 0% 60%;
+      --faint: 0 0% 32%;
+      --border: 0 0% 18%;
+      --ring: 0 0% 60%;
 
-      --primary: 240 5.9% 10%;
-      --primary-foreground: 0 0% 98%;
-
-      --secondary: 240 4.8% 95.9%;
-      --secondary-foreground: 240 5.9% 10%;
-
-      --muted: 240 4.8% 95.9%;
-      --muted-foreground: 240 3.8% 46.1%;
-
-      --accent: 240 4.8% 95.9%;
-      --accent-foreground: 240 5.9% 10%;
-
-      --destructive: 0 84.2% 60.2%;
-      --destructive-foreground: 0 0% 98%;
-
-      --border: 240 5.9% 90%;
-      --input: 240 5.9% 90%;
-      --ring: 240 10% 3.9%;
-
-      --radius: 0.5rem;
-    }
-
-    .dark {
-      --background: 240 10% 3.9%;
-      --foreground: 0 0% 98%;
-
-      --card: 240 10% 3.9%;
-      --card-foreground: 0 0% 98%;
-
-      --popover: 240 10% 3.9%;
-      --popover-foreground: 0 0% 98%;
-
-      --primary: 0 0% 98%;
-      --primary-foreground: 240 5.9% 10%;
-
-      --secondary: 240 3.7% 15.9%;
-      --secondary-foreground: 0 0% 98%;
-
-      --muted: 240 3.7% 15.9%;
-      --muted-foreground: 240 5% 64.9%;
-
-      --accent: 240 3.7% 15.9%;
-      --accent-foreground: 0 0% 98%;
-
-      --destructive: 0 62.8% 30.6%;
-      --destructive-foreground: 0 0% 98%;
-
-      --border: 240 3.7% 15.9%;
-      --input: 240 3.7% 15.9%;
-      --ring: 240 4.9% 83.9%;
+      color-scheme: dark;
     }
   }
 
-  @layer base {
-    * {
-      @apply border-border;
-    }
-    body {
-      @apply bg-background text-foreground;
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  ::selection {
+    background: hsl(var(--foreground) / 0.14);
+  }
+}
+
+/* Project cards */
+@property --fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@layer components {
+  .project-card {
+    transition:
+      background-color 150ms ease,
+      transform 160ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .project-card[data-expanded="false"]:hover {
+      background-color: hsl(var(--surface-hover));
     }
   }
+
+  .project-card[data-expanded="false"]:active {
+    transform: scale(0.985);
+  }
+
+  /* Height is set inline (measured). --fade masks the preview's bottom edge, so it
+     works over any card background (incl. hover). */
+  .project-details {
+    overflow: hidden;
+    --fade: 0px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);
+  }
+
+  .project-card[data-ready="true"] .project-details {
+    transition:
+      height 340ms var(--ease-out),
+      --fade 340ms ease;
+  }
+
+  .project-card[data-expanded="false"] {
+    cursor: pointer;
+  }
+
+  .project-card[data-expanded="false"] .project-details {
+    --fade: 1.25rem;
+  }
+
+  .project-card[data-ready="true"][data-expanded="false"] .project-details {
+    transition-duration: 240ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card,
+    .project-card[data-ready="true"] .project-details {
+      transition: background-color 150ms ease;
+    }
+    .project-card[data-expanded="false"]:active {
+      transform: none;
+    }
+  }
+}
