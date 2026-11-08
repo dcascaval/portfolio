@@ -3,7 +3,7 @@ import { CodeXml, FileText, Globe, LucideIcon, Zap } from 'lucide-react';
 
 export type LinkKind = 'paper' | 'app' | 'site' | 'code';
 
-const LINK_ICONS: Record<LinkKind, LucideIcon> = { paper: FileText, app: Zap, site: Globe, code: CodeXml };
+const LINK_ICONS: Record<LinkKind, LucideIcon | undefined> = { paper: FileText, app: Zap, site: undefined, code: CodeXml };
 
 export type ProjectLink = { href: string; label: string; kind: LinkKind };
 
@@ -110,7 +110,7 @@ const LinkButton = ({ href, label, kind }: ProjectLink) => {
             rel='noreferrer'
             onClick={e => e.stopPropagation()}
             className='relative z-10 inline-flex h-7 items-center gap-1.5 rounded-full border bg-background px-2.5 text-xs font-medium text-foreground transition-[background-color,transform] duration-150 ease-out hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring active:scale-[0.97] motion-reduce:active:scale-100'>
-            <Icon aria-hidden className='h-3.5 w-3.5' strokeWidth={2} />
+            {Icon && <Icon aria-hidden className='h-3.5 w-3.5' strokeWidth={2} />}
             {label}
         </a>
     );
