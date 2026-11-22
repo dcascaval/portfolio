@@ -1,7 +1,10 @@
 import { renderToString } from 'react-dom/server';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import App from './src/App';
 import CV from './src/CV';
+import { ArtPage } from './src/art/ArtPage';
+import { artScenes } from './src/art/registry';
 
 const template = readFileSync('dist/index.html', 'utf-8');
 
@@ -13,6 +16,13 @@ const pages = [
         title: 'Dan Cascaval — CV',
         description: 'Dan Cascaval — technical lead, software engineer, and design researcher.',
     },
+    // Art scenes render a static placeholder; the canvas mounts client-side (see ArtPage).
+    ...[...artScenes.values()].map(scene => ({
+        path: `dist/art/${scene.name}/index.html`,
+        component: <ArtPage scene={scene} />,
+        title: `${scene.title} — Dan Cascaval`,
+        description: scene.description,
+    })),
 ];
 
 for (const page of pages) {
@@ -21,7 +31,7 @@ for (const page of pages) {
         .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
         .replace('<title>Dan Cascaval</title>', `<title>${page.title}</title>`)
         .replace('content="Programming Languages and CAD"', `content="${page.description}"`);
-    if (page.path !== 'dist/index.html') mkdirSync('dist/cv', { recursive: true });
+    mkdirSync(dirname(page.path), { recursive: true });
     writeFileSync(page.path, output);
     console.log(`prerendered ${page.path} (${html.length} chars)`);
 }

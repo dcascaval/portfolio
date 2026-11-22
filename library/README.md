@@ -1,0 +1,1 @@
+Geometry functions ported from old Grasshopper definitions, imported by art scenes as `@lib/...`; they return plain data (Float32Arrays, point/segment/colour arrays) and never import React or three.js.
