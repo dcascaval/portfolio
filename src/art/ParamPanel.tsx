@@ -4,6 +4,7 @@ import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import type { AnyParams, NumberParam, ParamSpec, ParamValue } from './params';
 import { decimalsOf, optionLabel, optionValue, stepOf } from './params';
 import { SidePanel } from './SidePanel';
+import { HomeButton } from './HomeButton';
 
 // Left-hand panel listing the scene's parameters; closed by default.
 export function ParamPanel({ params }: { params?: AnyParams }) {
@@ -16,6 +17,7 @@ export function ParamPanel({ params }: { params?: AnyParams }) {
             open={open}
             setOpen={setOpen}
             label='parameters'
+            beside={<HomeButton />}
             icon={<SlidersHorizontal className='size-4' />}
             header={
                 <>

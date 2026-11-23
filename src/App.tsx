@@ -1,32 +1,44 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 
 import { Profile } from "@/components/Profile";
 import { projects } from "@/content/projects";
 import { resumes } from "@/content/resume";
-
-type PageType = "projects" | "resume";
+import { ArtCard } from "@/components/ArtCard";
+import { artScenes, preloadArtScenes } from "@/art/registry";
+import { linkTo, TAB_PATHS, titleFor, type Tab } from "@/navigate";
 
 const FADE_MS = 150;
 
-export default function App() {
-  const [page, setPage] = useState<PageType>("projects");
+export default function App({
+  initialTab = "projects",
+}: {
+  initialTab?: Tab;
+}) {
+  const [page, setPage] = useState<Tab>(initialTab);
   const [fade, setFade] = useState(false);
 
-  const transition = (target: PageType) => {
+  const transition = (target: Tab) => {
     if (target === page) return;
     setFade(true);
     setTimeout(() => {
       setPage(target);
+      history.pushState(null, "", TAB_PATHS[target]);
+      document.title = titleFor(TAB_PATHS[target]);
       window.scrollTo({ top: 0 });
       requestAnimationFrame(() => setFade(false));
     }, FADE_MS);
   };
 
-  const tab = (target: PageType, label: string) => (
-    <button
-      type="button"
-      onClick={() => transition(target)}
+  // Opening the Art tab fetches three.js, r3f and the scene chunks in the background.
+  useEffect(() => {
+    if (page === "art") preloadArtScenes();
+  }, [page]);
+
+  const tab = (target: Tab, label: string) => (
+    <a
+      href={TAB_PATHS[target]}
+      onClick={linkTo(TAB_PATHS[target], () => transition(target))}
       aria-current={page === target ? "page" : undefined}
       className={clsx(
         "rounded-md px-2 py-1 text-base transition-[color,background-color,transform] duration-150 ease-out hover:bg-surface active:scale-[0.97] motion-reduce:active:scale-100",
@@ -36,7 +48,7 @@ export default function App() {
       )}
     >
       {label}
-    </button>
+    </a>
   );
 
   return (
@@ -45,6 +57,7 @@ export default function App() {
         <div className="-ml-2 flex items-end gap-1">
           {tab("projects", "Projects")}
           {tab("resume", "Resume")}
+          {tab("art", "Art")}
         </div>
         <Profile />
       </nav>
@@ -59,6 +72,19 @@ export default function App() {
           <div className="flex flex-col gap-4">{projects}</div>
         )}
         {page === "resume" && resumes}
+        {page === "art" && (
+          <>
+            {/* Placeholder copy. */}
+            <p className="mb-8 max-w-2xl px-1 text-[0.9375rem] leading-relaxed text-muted-foreground">
+              As a hobby I enjoy experimenting with code and algorithms for no other reason than just to make interesting shapes. I originally developed a lot of these in college as Grasshopper definitions, playing with algorithms and visualizing some of the concepts I learned at the time. I have since ported them to run natively and interactively on the web. Each comes with a description of the core logic and live-editable parameters.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[...artScenes.values()].map((scene) => (
+                <ArtCard key={scene.name} scene={scene} />
+              ))}
+            </div>
+          </>
+        )}
       </section>
     </main>
   );

@@ -1,35 +1,39 @@
 import { renderToString } from 'react-dom/server';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import App from './src/App';
-import CV from './src/CV';
-import { ArtPage } from './src/art/ArtPage';
+import { Root } from './src/Root';
 import { artScenes } from './src/art/registry';
+import { titleFor } from './src/navigate';
 
 const template = readFileSync('dist/index.html', 'utf-8');
 
+const HOME_DESCRIPTION = 'Programming Languages and CAD';
+
 const pages = [
-    { path: 'dist/index.html', component: <App />, title: 'Dan Cascaval', description: 'Programming Languages and CAD' },
+    // The home page's tabs, each prerendered with that tab selected.
+    { path: 'dist/index.html', url: '/', description: HOME_DESCRIPTION },
+    { path: 'dist/resume/index.html', url: '/resume', description: HOME_DESCRIPTION },
+    { path: 'dist/art/index.html', url: '/art', description: 'Generative art pieces, live in the browser.' },
     {
         path: 'dist/cv/index.html',
-        component: <CV />,
-        title: 'Dan Cascaval — CV',
+        url: '/cv',
         description: 'Dan Cascaval — technical lead, software engineer, and design researcher.',
     },
-    // Art scenes render a static placeholder; the canvas mounts client-side (see ArtPage).
+    // Art pieces are not prerendered: these files are only the entry point for direct links (title,
+    // description, and a background-coloured placeholder). The scene chunk mounts client-side (see ArtPage).
     ...[...artScenes.values()].map(scene => ({
         path: `dist/art/${scene.name}/index.html`,
-        component: <ArtPage scene={scene} />,
-        title: `${scene.title} — Dan Cascaval`,
+        url: `/art/${scene.name}`,
         description: scene.description,
     })),
 ];
 
+// Render through Root, exactly as main.tsx hydrates, so the trees (and useId values) match.
 for (const page of pages) {
-    const html = renderToString(page.component);
+    const html = renderToString(<Root initialPath={page.url} />);
     const output = template
         .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
-        .replace('<title>Dan Cascaval</title>', `<title>${page.title}</title>`)
+        .replace('<title>Dan Cascaval</title>', `<title>${titleFor(page.url)}</title>`)
         .replace('content="Programming Languages and CAD"', `content="${page.description}"`);
     mkdirSync(dirname(page.path), { recursive: true });
     writeFileSync(page.path, output);

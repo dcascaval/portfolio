@@ -48,6 +48,7 @@ export function ArtScene({
     return (
         <div className='fixed inset-0 h-[100dvh] w-screen touch-none overflow-hidden' style={{ background }}>
             <Canvas
+                className='duration-700 ease-out animate-in fade-in fill-mode-both'
                 flat // no tone mapping: colours should match the GH preview
                 dpr={[1, 2]}
                 gl={{ antialias: true, alpha: true }}

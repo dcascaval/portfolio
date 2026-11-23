@@ -3,23 +3,28 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 // Art scenes, each served at /art/<name> and prerendered to dist/art/<name>/index.html.
 // To add one: create src/art/scenes/<name>.tsx with a default-exported component that renders
 // <ArtScene> (pass `info` for the info panel's write-up), then add an entry here. The scene chunk
-// (and three.js) only loads on that page.
+// (and three.js) only loads on that page, or when the home page's Art tab preloads it.
+
+type SceneModule = Promise<{ default: ComponentType }>;
 
 export type ArtSceneEntry = {
     name: string;
     title: string; // <title> and info panel header
     description: string; // <meta name="description"> and info panel subtitle
     background?: string; // CSS background behind the canvas (and the loading placeholder); defaults to ART_BACKGROUND
+    thumbnail?: string; // home page card image under public/: 720px-wide WebP, 1660:1445 like the screenshots
+    load: () => SceneModule; // the scene chunk; call early to preload
     component: LazyExoticComponent<ComponentType>;
 };
 
-const entries: ArtSceneEntry[] = [
+const entries: Omit<ArtSceneEntry, 'component'>[] = [
     {
         // Source: ghx/scripts/2018-05_testpattern/testpattern.gh (2018).
         name: 'fragment-shift',
         title: 'Fragment Shift',
         description: 'Grasshopper, May 2018',
-        component: lazy(() => import('./scenes/fragment-shift')),
+        thumbnail: '/art-fragment-shift.webp',
+        load: () => import('./scenes/fragment-shift'),
     },
     {
         // Source: ghx/scripts/2019-04_pretty/pretty.gh (2019).
@@ -27,7 +32,8 @@ const entries: ArtSceneEntry[] = [
         title: 'Tangential Curvature',
         description: 'Grasshopper, April 2019',
         background: '#000',
-        component: lazy(() => import('./scenes/tangential-curvature')),
+        thumbnail: '/art-tangential-curvature.webp',
+        load: () => import('./scenes/tangential-curvature'),
     },
     {
         // Source: ghx/scripts/2018-02_bskel/bskeltest.gh (2018).
@@ -35,11 +41,17 @@ const entries: ArtSceneEntry[] = [
         title: 'Flow Bloom',
         description: 'Grasshopper, February 2018',
         background: '#000',
-        component: lazy(() => import('./scenes/flow-bloom')),
+        thumbnail: '/art-flow-bloom.webp',
+        load: () => import('./scenes/flow-bloom'),
     },
 ];
 
-export const artScenes: ReadonlyMap<string, ArtSceneEntry> = new Map(entries.map(e => [e.name, e]));
+export const artScenes: ReadonlyMap<string, ArtSceneEntry> = new Map(entries.map(e => [e.name, { ...e, component: lazy(e.load) }]));
+
+// Fetch every scene chunk (and with them three.js, r3f and the ArtScene shell) so opening one is instant.
+export function preloadArtScenes() {
+    for (const e of entries) e.load();
+}
 
 export const artPath = (name: string) => `/art/${name}`;
 
