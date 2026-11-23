@@ -9,12 +9,13 @@ export function ArtPage({ scene }: { scene: ArtSceneEntry }) {
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
 
-    const placeholder = <ArtPlaceholder title={scene.title} />;
+    const background = scene.background ?? ART_BACKGROUND;
+    const placeholder = <ArtPlaceholder title={scene.title} background={background} />;
     if (!mounted) return placeholder;
 
     const Scene = scene.component;
     return (
-        <ArtSceneMetaContext.Provider value={{ name: scene.name, title: scene.title, description: scene.description }}>
+        <ArtSceneMetaContext.Provider value={{ name: scene.name, title: scene.title, description: scene.description, background }}>
             <Suspense fallback={placeholder}>
                 <Scene />
             </Suspense>
@@ -22,9 +23,9 @@ export function ArtPage({ scene }: { scene: ArtSceneEntry }) {
     );
 }
 
-function ArtPlaceholder({ title }: { title: string }) {
+function ArtPlaceholder({ title, background }: { title: string; background: string }) {
     return (
-        <div className='fixed inset-0 grid h-[100dvh] w-screen place-items-center overflow-hidden' style={{ background: ART_BACKGROUND }}>
+        <div className='fixed inset-0 grid h-[100dvh] w-screen place-items-center overflow-hidden' style={{ background }}>
             <span className='text-xs tracking-wide text-neutral-500'>{title}</span>
         </div>
     );

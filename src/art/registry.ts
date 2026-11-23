@@ -9,6 +9,7 @@ export type ArtSceneEntry = {
     name: string;
     title: string; // <title> and info panel header
     description: string; // <meta name="description"> and info panel subtitle
+    background?: string; // CSS background behind the canvas (and the loading placeholder); defaults to ART_BACKGROUND
     component: LazyExoticComponent<ComponentType>;
 };
 
@@ -17,8 +18,24 @@ const entries: ArtSceneEntry[] = [
         // Source: ghx/scripts/2018-05_testpattern/testpattern.gh (2018).
         name: 'fragment-shift',
         title: 'Fragment Shift',
-        description: 'Bit-mixing point-grids (Grasshopper, May 2018)',
+        description: 'Grasshopper, May 2018',
         component: lazy(() => import('./scenes/fragment-shift')),
+    },
+    {
+        // Source: ghx/scripts/2019-04_pretty/pretty.gh (2019).
+        name: 'tangential-curvature',
+        title: 'Tangential Curvature',
+        description: 'Grasshopper, April 2019',
+        background: '#000',
+        component: lazy(() => import('./scenes/tangential-curvature')),
+    },
+    {
+        // Source: ghx/scripts/2018-02_bskel/bskeltest.gh (2018).
+        name: 'flow-bloom',
+        title: 'Flow Bloom',
+        description: 'Grasshopper, February 2018',
+        background: '#000',
+        component: lazy(() => import('./scenes/flow-bloom')),
     },
 ];
 

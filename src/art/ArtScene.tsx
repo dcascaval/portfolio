@@ -4,6 +4,8 @@ import { OrbitControls } from '@react-three/drei';
 import type { AnyParams } from './params';
 import { ParamPanel } from './ParamPanel';
 import { InfoPanel } from './InfoPanel';
+import { TimelinePill } from './TimelinePill';
+import type { Timeline } from './timeline';
 import { ART_BACKGROUND, ArtSceneMetaContext, type ArtInfo } from './meta';
 
 type Vec3 = [number, number, number];
@@ -12,13 +14,12 @@ export type ArtSceneProps = {
     children: ReactNode;
     // From `useParams(schema)`; omit for a scene without controls.
     params?: AnyParams;
+    // From `useTimeline(...)` for animated scenes: shows the play/pause + progress pill.
+    timeline?: Timeline;
     // Camera. Rhino convention: Z up. Defaults look at the origin from the south-east, above.
     cameraPosition?: Vec3;
     target?: Vec3;
     fov?: number;
-    // Any CSS background (colour or gradient), painted behind a transparent canvas so it doesn't
-    // move with the camera. Defaults to the shared top-to-bottom grey gradient.
-    background?: string;
     // Info panel header; defaults to the registry entry.
     title?: string;
     description?: string;
@@ -31,15 +32,17 @@ export type ArtSceneProps = {
 export function ArtScene({
     children,
     params,
+    timeline,
     cameraPosition = [20, -26, 17],
     target = [0, 0, 0],
     fov = 35,
-    background = ART_BACKGROUND,
     title,
     description,
     info,
 }: ArtSceneProps) {
     const meta = useContext(ArtSceneMetaContext);
+    // Set per piece in the registry so the prerendered placeholder matches.
+    const background = meta?.background ?? ART_BACKGROUND;
     // Stable identity so a re-render (e.g. a param change) doesn't snap a panned target back.
     const orbitTarget = useMemo<Vec3>(() => [target[0], target[1], target[2]], [target[0], target[1], target[2]]); // eslint-disable-line react-hooks/exhaustive-deps
     return (
@@ -55,6 +58,7 @@ export function ArtScene({
                 <OrbitControls makeDefault enableDamping={false} zoomToCursor zoomSpeed={1.5} target={orbitTarget} />
                 {children}
             </Canvas>
+            {timeline && <TimelinePill timeline={timeline} />}
             <ParamPanel params={params} />
             <InfoPanel title={title ?? meta?.title} description={description ?? meta?.description} info={info} />
         </div>

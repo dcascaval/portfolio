@@ -9,7 +9,7 @@ export const ART_BACKGROUND_TOP = '#262626';
 export const ART_BACKGROUND_BOTTOM = '#161616';
 export const ART_BACKGROUND = `linear-gradient(to bottom, ${ART_BACKGROUND_TOP}, ${ART_BACKGROUND_BOTTOM})`;
 
-export type ArtSceneMeta = { name: string; title: string; description: string };
+export type ArtSceneMeta = { name: string; title: string; description: string; background?: string };
 export const ArtSceneMetaContext = createContext<ArtSceneMeta | undefined>(undefined);
 
 // Write-up for the info panel: paragraphs and code blocks, in order.

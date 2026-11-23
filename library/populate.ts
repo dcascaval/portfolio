@@ -1,4 +1,4 @@
-// GH Populate 2D/3D: best-candidate sampling (Grasshopper's PopulationSolver).
+// GH Populate 3D / Populate Geometry: best-candidate sampling (Grasshopper's PopulationSolver).
 
 import { NetRandom } from './random';
 import type { Vec3 } from './curve';
@@ -44,6 +44,14 @@ export function boxPointAt(box: OrientedBox, u: number, v: number, w: number, ou
  * GH's points for the same seed.
  */
 export function populateBox(box: OrientedBox, count: number, seed: number): Float64Array {
+    return populateWith(count, seed, (rng, out) => boxPointAt(box, rng.nextDouble(), rng.nextDouble(), rng.nextDouble(), out));
+}
+
+/**
+ * GH's PopulationSolver with any candidate generator: `next` draws one random candidate from `rng`
+ * into `out`. Populate 3D, Populate Geometry and friends differ only in `next`.
+ */
+export function populateWith(count: number, seed: number, next: (rng: NetRandom, out: Vec3) => Vec3): Float64Array {
     const rng = new NetRandom(seed);
     const out = new Float64Array(Math.max(0, count) * 3);
     const q: Vec3 = [0, 0, 0];
@@ -59,11 +67,10 @@ export function populateBox(box: OrientedBox, count: number, seed: number): Floa
         }
         return Math.sqrt(d2);
     };
-    const next = () => boxPointAt(box, rng.nextDouble(), rng.nextDouble(), rng.nextDouble(), q);
 
     for (let i = 1; i <= count; i++) {
         if (placed === 0) {
-            out.set(next(), 0);
+            out.set(next(rng, q), 0);
             placed = 1;
             continue;
         }
@@ -72,7 +79,7 @@ export function populateBox(box: OrientedBox, count: number, seed: number): Floa
         let pick: Vec3 = [0, 0, 0];
         for (let j = 1; j <= candidates; j++) {
             if ((j > 100 && bestD > best * 0.9) || (j > 50 && bestD > best * 0.92) || (j > 25 && bestD > best * 0.95)) break;
-            const d = nearest(next());
+            const d = nearest(next(rng, q));
             if (d > bestD) {
                 bestD = d;
                 pick = [q[0], q[1], q[2]];
@@ -84,4 +91,22 @@ export function populateBox(box: OrientedBox, count: number, seed: number): Floa
         placed++;
     }
     return out;
+}
+
+/**
+ * Populate Geometry on a GH Sphere (a one-face Rhino sphere brep, centre plane parallel to world
+ * XY). Each candidate draws a face index (one sample, there is one face), then u (longitude from
+ * +X) and v (latitude from the south pole) uniformly in the face's parameter box, like GH's
+ * BrepSolver. Matches Rhino 9 captures to ~1e-11.
+ */
+export function populateSphere(center: Vec3, radius: number, count: number, seed: number): Float64Array {
+    return populateWith(count, seed, (rng, out) => {
+        rng.nextDouble(); // RandomInteger(face count)
+        const lon = rng.nextDouble() * 2 * Math.PI;
+        const lat = -Math.PI / 2 + rng.nextDouble() * Math.PI;
+        out[0] = center[0] + radius * Math.cos(lat) * Math.cos(lon);
+        out[1] = center[1] + radius * Math.cos(lat) * Math.sin(lon);
+        out[2] = center[2] + radius * Math.sin(lat);
+        return out;
+    });
 }

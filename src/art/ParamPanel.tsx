@@ -25,9 +25,8 @@ export function ParamPanel({ params }: { params?: AnyParams }) {
                             type='button'
                             onClick={params.reset}
                             title='Reset parameters'
-                            className='-mr-1 flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs text-neutral-400 transition-colors duration-150 hover:bg-white/10 hover:text-neutral-100'>
+                            className='-mr-1 grid size-6 shrink-0 place-items-center rounded-full text-xs text-neutral-400 hover:bg-white/10 hover:text-neutral-100'>
                             <RotateCcw className='size-3' />
-                            Reset
                         </button>
                     )}
                 </>

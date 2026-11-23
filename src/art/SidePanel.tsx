@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import clsx from 'clsx';
 import * as ScrollArea from '@radix-ui/react-scroll-area';
-import { X } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 type SidePanelProps = {
     side: 'left' | 'right';
@@ -35,10 +35,10 @@ export function SidePanel({ side, open, setOpen, label, icon, header, children, 
                 aria-expanded={open}
                 onClick={() => setOpen(!open)}
                 className={clsx(
-                    'fixed top-3 z-20 grid size-8 place-items-center rounded-md text-neutral-400 transition-[color,background-color,transform] duration-150 ease-out hover:bg-white/10 hover:text-neutral-100 active:scale-[0.94] motion-reduce:active:scale-100',
+                    'fixed top-3 z-20 grid size-8 place-items-center rounded-full text-neutral-400 hover:bg-white/10 hover:text-neutral-100',
                     left ? 'left-3' : 'right-3'
                 )}>
-                {open ? <X className='size-4' /> : icon}
+                {open ? left ? <ChevronLeft className='size-4' /> : <ChevronRight className='size-4' /> : icon}
             </button>
 
             <aside
@@ -46,14 +46,14 @@ export function SidePanel({ side, open, setOpen, label, icon, header, children, 
                 // `inert` keeps the hidden panel out of the tab order (React 18 has no typed prop).
                 {...(!open && { inert: '' })}
                 className={clsx(
-                    'fixed top-1.5 z-10 flex max-h-[calc(100dvh-0.75rem)] max-w-[calc(100vw-0.75rem)] flex-col overflow-hidden rounded-xl border border-white/10 bg-neutral-900/70 text-neutral-200 shadow-2xl shadow-black/40 backdrop-blur-md',
+                    'fixed top-1.5 z-10 flex max-h-[calc(100dvh-0.75rem)] max-w-[calc(100vw-0.75rem)] flex-col overflow-hidden rounded-xl border border-white/5 bg-neutral-900/70 text-neutral-200 shadow-2xl shadow-black/40 backdrop-blur-md',
                     'transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-opacity',
                     width,
                     left ? 'left-1.5' : 'right-1.5',
                     open ? 'translate-x-0 opacity-100' : clsx('pointer-events-none opacity-0', left ? '-translate-x-[calc(100%+1rem)]' : 'translate-x-[calc(100%+1rem)]')
                 )}>
                 {/* Padding clears the toggle button; a 24px first line centres on its icon. */}
-                <header className={clsx('flex shrink-0 items-start justify-between gap-2 border-b border-white/10 py-[9px]', left ? 'pl-10 pr-4' : 'pl-4 pr-10')}>
+                <header className={clsx('flex shrink-0 items-start justify-between gap-2 py-[9px]', left ? 'pl-10 pr-4' : 'pl-4 pr-10')}>
                     {header}
                 </header>
 
