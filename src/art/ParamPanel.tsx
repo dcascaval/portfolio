@@ -1,81 +1,49 @@
-import { useEffect, useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import clsx from 'clsx';
-import { RotateCcw, SlidersHorizontal, X } from 'lucide-react';
+import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import type { AnyParams, NumberParam, ParamSpec, ParamValue } from './params';
-import { optionLabel, optionValue, stepOf } from './params';
+import { decimalsOf, optionLabel, optionValue, stepOf } from './params';
+import { SidePanel } from './SidePanel';
 
-type ParamPanelProps = {
-    params?: AnyParams;
-    title?: string;
-    description?: string;
-};
-
-// Toggle button (top-left) plus a floating panel listing the scene's parameters. It lives outside
-// the r3f Canvas container, so pointer and wheel events on it never reach OrbitControls.
-export function ParamPanel({ params, title, description }: ParamPanelProps) {
+// Left-hand panel listing the scene's parameters; closed by default.
+export function ParamPanel({ params }: { params?: AnyParams }) {
     const [open, setOpen] = useState(false);
-
-    useEffect(() => {
-        if (!open) return;
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [open]);
-
     const hasParams = params && params.schema.length > 0;
 
     return (
-        <>
-            <button
-                type='button'
-                aria-label={open ? 'Close parameters' : 'Open parameters'}
-                aria-expanded={open}
-                onClick={() => setOpen(o => !o)}
-                className='fixed left-3 top-3 z-20 grid size-8 place-items-center rounded-md text-neutral-400 transition-[color,background-color,transform] duration-150 ease-out hover:bg-white/10 hover:text-neutral-100 active:scale-[0.94] motion-reduce:active:scale-100'>
-                {open ? <X className='size-4' /> : <SlidersHorizontal className='size-4' />}
-            </button>
-
-            <aside
-                aria-hidden={!open}
-                // `inert` keeps the hidden panel out of the tab order (React 18 has no typed prop).
-                {...(!open && { inert: '' })}
-                className={clsx(
-                    'fixed left-3 top-14 z-10 flex max-h-[calc(100dvh-4.25rem)] w-72 flex-col overflow-hidden rounded-xl border border-white/10 bg-neutral-900/70 text-neutral-200 shadow-2xl shadow-black/40 backdrop-blur-md',
-                    'transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-opacity',
-                    open ? 'translate-x-0 opacity-100' : 'pointer-events-none -translate-x-[calc(100%+1rem)] opacity-0'
-                )}>
-                <header className='flex items-start justify-between gap-2 border-b border-white/10 px-4 py-3'>
-                    <div className='min-w-0'>
-                        {title && <h1 className='truncate text-sm font-medium text-neutral-100'>{title}</h1>}
-                        {description && <p className='mt-0.5 text-xs text-neutral-400'>{description}</p>}
-                    </div>
+        <SidePanel
+            side='left'
+            open={open}
+            setOpen={setOpen}
+            label='parameters'
+            icon={<SlidersHorizontal className='size-4' />}
+            header={
+                <>
+                    <h2 className='text-sm font-medium leading-6 text-neutral-100'>Parameters</h2>
                     {hasParams && (
                         <button
                             type='button'
                             onClick={params.reset}
                             title='Reset parameters'
-                            className='-mr-1 flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs text-neutral-400 transition-colors duration-150 hover:bg-white/10 hover:text-neutral-100'>
+                            className='-mr-1 flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs text-neutral-400 transition-colors duration-150 hover:bg-white/10 hover:text-neutral-100'>
                             <RotateCcw className='size-3' />
                             Reset
                         </button>
                     )}
-                </header>
-
-                <div className='overflow-y-auto overscroll-contain px-4 py-3'>
-                    {hasParams ? (
-                        <ul className='flex flex-col gap-3'>
-                            {params.schema.map(spec => (
-                                <li key={spec.key}>
-                                    <ParamControl spec={spec} value={params.values[spec.key]} onChange={v => params.set(spec.key, v)} />
-                                </li>
-                            ))}
-                        </ul>
-                    ) : (
-                        <p className='text-xs text-neutral-500'>No parameters.</p>
-                    )}
-                </div>
-            </aside>
-        </>
+                </>
+            }>
+            {hasParams ? (
+                <ul className='flex select-none flex-col gap-3'>
+                    {params.schema.map(spec => (
+                        <li key={spec.key} className='relative hover:z-10'>
+                            <ParamControl spec={spec} value={params.values[spec.key]} onChange={v => params.set(spec.key, v)} />
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <p className='text-xs text-neutral-500'>No parameters.</p>
+            )}
+        </SidePanel>
     );
 }
 
@@ -93,7 +61,7 @@ function Label({ spec, htmlFor }: { spec: ParamSpec; htmlFor: string }) {
             {spec.tooltip && (
                 <span
                     role='tooltip'
-                    className='pointer-events-none absolute left-0 top-full z-10 mt-1 w-56 rounded-md border border-white/10 bg-neutral-950/95 px-2 py-1.5 text-xs leading-snug text-neutral-300 opacity-0 shadow-lg transition-opacity duration-150 ease-out group-hover:opacity-100 group-hover:delay-300'>
+                    className='pointer-events-none absolute left-0 top-full z-10 mt-1 w-56 rounded-md border border-white/10 bg-neutral-950/95 px-2 py-1.5 text-xs leading-snug text-neutral-300 shadow-lg hidden group-hover:block animate-in fade-in-0 fill-mode-both duration-150 ease-out [animation-delay:300ms]'>
                     {spec.tooltip}
                 </span>
             )}
@@ -168,7 +136,7 @@ function ParamControl({ spec, value, onChange }: { spec: ParamSpec; value: Param
 
 function NumberControl({ id, spec, value, onChange }: { id: string; spec: NumberParam; value: number; onChange: (v: number) => void }) {
     const step = stepOf(spec);
-    const decimals = spec.kind === 'int' ? 0 : Math.min(4, Math.max(0, -Math.floor(Math.log10(step))));
+    const decimals = decimalsOf(spec);
     const commit = (raw: number) => {
         if (!Number.isFinite(raw)) return;
         const clamped = Math.min(spec.max, Math.max(spec.min, raw));
@@ -176,7 +144,7 @@ function NumberControl({ id, spec, value, onChange }: { id: string; spec: Number
     };
     return (
         <div className='flex flex-col gap-1'>
-            <div className='flex items-center justify-between gap-3'>
+            <div className='flex -translate-y-px items-center justify-between gap-3'>
                 <Label spec={spec} htmlFor={id} />
                 <input
                     type='number'
@@ -197,7 +165,8 @@ function NumberControl({ id, spec, value, onChange }: { id: string; spec: Number
                 max={spec.max}
                 step={step}
                 onChange={e => commit(e.target.valueAsNumber)}
-                className='h-1 w-full cursor-pointer accent-neutral-200'
+                className='param-range'
+                style={{ '--fill': (value - spec.min) / (spec.max - spec.min) } as CSSProperties}
             />
         </div>
     );

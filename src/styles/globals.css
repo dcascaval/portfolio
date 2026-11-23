@@ -133,3 +133,29 @@
     }
   }
 }
+
+/* Art parameter sliders: native range restyled so the unfilled track has no outline.
+   --fill (0–1) is set inline; the fill ends at the thumb centre. */
+@layer components {
+  .param-range {
+    @apply h-1 w-full cursor-pointer appearance-none bg-transparent;
+  }
+  .param-range::-webkit-slider-runnable-track {
+    @apply h-1 rounded-full;
+    background: linear-gradient(to right, theme(colors.neutral.200) var(--stop), #3b3b3b var(--stop));
+    --stop: calc(7.5px + (100% - 15px) * var(--fill));
+  }
+  .param-range::-moz-range-track {
+    @apply h-1 rounded-full;
+    background: #3b3b3b;
+  }
+  .param-range::-moz-range-progress {
+    @apply h-1 rounded-full bg-neutral-200;
+  }
+  .param-range::-webkit-slider-thumb {
+    @apply -mt-[5.5px] size-[15px] appearance-none rounded-full border-0 bg-neutral-200;
+  }
+  .param-range::-moz-range-thumb {
+    @apply size-[15px] rounded-full border-0 bg-neutral-200;
+  }
+}

@@ -33,9 +33,18 @@ describe('proximity3d', () => {
             const n = pts.length / 3;
             expect(offsets[n]).toBe(n * K);
             for (let i = 0; i < n; i++) {
-                const got = Array.from(indices.subarray(offsets[i], offsets[i + 1]), j => dist2(pts, i, j));
-                expect(got).toEqual(bruteForceDistances(pts, i, K));
-                expect(new Set(indices.subarray(offsets[i], offsets[i + 1])).size).toBe(K);
+                const row = Array.from(indices.subarray(offsets[i], offsets[i + 1]));
+                const got = row.map(j => dist2(pts, i, j));
+                const want = bruteForceDistances(pts, i, K);
+                expect(got).toEqual(want);
+                expect(new Set(row).size).toBe(K);
+                expect(row).not.toContain(i);
+                // Ties are ordered by index, and only ties at the farthest distance can change
+                // which points are picked: everything nearer is the brute-force set.
+                for (let k = 1; k < K; k++) if (got[k] === got[k - 1]) expect(row[k]).toBeGreaterThan(row[k - 1]);
+                const last = want[K - 1];
+                const nearer = Array.from({ length: pts.length / 3 }, (_, j) => j).filter(j => j !== i && dist2(pts, i, j) < last);
+                expect(row.filter(j => dist2(pts, i, j) < last).sort((a, b) => a - b)).toEqual(nearer);
             }
         });
     }

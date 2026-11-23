@@ -14,6 +14,11 @@
  *   <FastLine points={[[0, 0, 0], [1, 0, 0], [1, 1, 0]]} color='#aaa' />
  *
  * When `colors` is given the material colour multiplies them, so pass color='white'.
+ *
+ * Per-segment / per-vertex alpha: pass `colors` with 8 floats per segment (R,G,B,A, R,G,B,A).
+ * The line then renders translucent (transparent, depthWrite off, LineMaterial's
+ * USE_LINE_COLOR_ALPHA path), and the alpha multiplies `opacity`. `<Segments alphas>` builds
+ * this buffer for you.
  */
 import type { BufferGeometry } from 'three';
 import { InstancedInterleavedBuffer, InterleavedBufferAttribute, Vector3 } from 'three';
@@ -31,7 +36,9 @@ export const noRaycast = () => null;
 export type FastLineProps = Omit<LineProps, 'points'> & {
     allowEvents?: boolean; // If true, the line will allow registering pointer events
     points: Float32Array<ArrayBufferLike> | Vector3[] | Point3[];
-    colors?: Float32Array<ArrayBufferLike>; // Per-segment colors: 6 floats per segment (R,G,B, R,G,B), linear
+    // Per-segment colors, linear: 6 floats per segment (R,G,B, R,G,B), or 8 (R,G,B,A, R,G,B,A)
+    // for per-vertex alpha, which makes the line translucent (see the header comment).
+    colors?: Float32Array<ArrayBufferLike>;
     // Pull the line toward the camera so it wins against the faces it outlines. Prefer this to
     // `polygonOffset`, which scales with zoom and bleeds through thin geometry when zoomed out.
     depthBias?: boolean | LineDepthBiasOptions;
@@ -59,6 +66,13 @@ export const FastLine = forwardRef<LineSegments2, FastLineProps>(function FastLi
     } else if (Array.isArray(points)) {
         count = Math.max(0, points.length - 1) * 6; // Segments
     }
+
+    const segmentCount = count / 6;
+    // RGBA colours carry alpha: render translucent and don't write depth, so lines behind other
+    // translucent lines still show. Opaque geometry (drawn first) still occludes them.
+    const rgba = !!colors && segmentCount > 0 && colors.length === segmentCount * 8;
+    const transparent = rgba || props.transparent;
+    const depthWrite = props.depthWrite ?? !rgba;
 
     const needsUpdate = useRef(true);
     needsUpdate.current = true;
@@ -92,9 +106,22 @@ export const FastLine = forwardRef<LineSegments2, FastLineProps>(function FastLi
 
         // Bind per-segment colors when provided, toggle vertexColors on the material
         const mat = ref.current.material;
+        if (!mat.userData.fastLine) {
+            // LineMaterial's own onBeforeCompile toggles USE_LINE_COLOR_ALPHA from `transparent`;
+            // replace it so the define follows the colour buffer instead (set below). The depth
+            // bias, when enabled, installs its own onBeforeCompile after this.
+            mat.onBeforeCompile = () => {};
+            mat.userData.fastLine = true;
+        }
         if (depthBias) applyLineDepthBias(mat, depthBias === true ? undefined : depthBias);
+        const hasAlphaDefine = mat.defines.USE_LINE_COLOR_ALPHA !== undefined;
+        if (rgba !== hasAlphaDefine) {
+            if (rgba) mat.defines.USE_LINE_COLOR_ALPHA = '1';
+            else delete mat.defines.USE_LINE_COLOR_ALPHA;
+            mat.needsUpdate = true;
+        }
         if (colors) {
-            setColors(ref.current.geometry, colors);
+            setColors(ref.current.geometry, colors, rgba ? 4 : 3);
             if (!mat.vertexColors) {
                 mat.vertexColors = true;
                 mat.needsUpdate = true;
@@ -115,6 +142,8 @@ export const FastLine = forwardRef<LineSegments2, FastLineProps>(function FastLi
             frustumCulled={false}
             raycast={allowEvents ? undefined : noRaycast}
             {...props}
+            transparent={transparent}
+            depthWrite={depthWrite}
             dashed={dashed}
         />
     );
@@ -192,20 +221,21 @@ export function setSegments(geometry: BufferGeometry, array: Float32Array, compu
     return geometry;
 }
 
-export function setColors(geometry: BufferGeometry, colors: Float32Array) {
+// itemSize 3 = RGB (6 floats per segment), 4 = RGBA (8 floats per segment).
+export function setColors(geometry: BufferGeometry, colors: Float32Array, itemSize: 3 | 4 = 3) {
     const colorStart = geometry.getAttribute('instanceColorStart');
     const colorEnd = geometry.getAttribute('instanceColorEnd');
 
-    if (colorStart?.array === colors && colorEnd?.array === colors) {
+    if (colorStart?.array === colors && colorEnd?.array === colors && colorStart.itemSize === itemSize) {
         geometry.attributes.instanceColorStart.needsUpdate = true;
         geometry.attributes.instanceColorEnd.needsUpdate = true;
         return geometry;
     }
 
-    const instanceColorBuffer = new InstancedInterleavedBuffer(colors, 6, 1); // rgb, rgb
+    const instanceColorBuffer = new InstancedInterleavedBuffer(colors, itemSize * 2, 1); // rgb(a), rgb(a)
 
-    geometry.setAttribute('instanceColorStart', new InterleavedBufferAttribute(instanceColorBuffer, 3, 0)); // rgb
-    geometry.setAttribute('instanceColorEnd', new InterleavedBufferAttribute(instanceColorBuffer, 3, 3)); // rgb
+    geometry.setAttribute('instanceColorStart', new InterleavedBufferAttribute(instanceColorBuffer, itemSize, 0));
+    geometry.setAttribute('instanceColorEnd', new InterleavedBufferAttribute(instanceColorBuffer, itemSize, itemSize));
 
     geometry.attributes.instanceColorStart.needsUpdate = true;
     geometry.attributes.instanceColorEnd.needsUpdate = true;

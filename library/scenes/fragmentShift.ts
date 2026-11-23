@@ -1,22 +1,26 @@
-// testpattern.gh (2018-05): an N×N grid lifted by a bit-mixing hash, pushed sideways along a
-// spiral, grown from a flat sheet by an eased Growth parameter, bumped by random boxes, and drawn
+// Fragment Shift. Source: testpattern.gh (2018-05).
+// An N×N grid lifted by a bit-mixing hash, pushed sideways along a spiral, grown from a flat sheet by an eased Growth parameter, bumped by random boxes, and drawn
 // as coloured cubes plus links to each point's nearest neighbours. Spec:
 // ghx/scripts/2018-05_testpattern/SPEC.md (section numbers below refer to it).
 //
-// The pipeline is split into stages so a UI can memoize them separately; `testpattern()` runs
-// them all. Points are flat xyz Float64Arrays, colours sRGB bytes.
+// The pipeline is split into stages; `fragmentShift()` runs them all. Every stage is wrapped in
+// `lastCall` (../memo), so calling it again with equal arguments returns the previous output
+// object: re-running the pipeline after one slider change recomputes only the stages downstream
+// of it, and unchanged outputs keep their identity for React. Outputs are read-only.
+// Points are flat xyz Float64Arrays, colours sRGB bytes.
 
 import { bitMix } from '../bitnoise';
 import { averageByte, hslToRgb, type Rgb } from '../color';
 import { interpolatedCurve, type Vec3 } from '../curve';
 import { bezierGraph } from '../graphMapper';
 import { roundAway } from '../math';
+import { lastCall } from '../memo';
 import { centerBox, populateBox } from '../populate';
 import { proximity3d, type Neighbours } from '../proximity';
 import { IronPythonRandom, NetRandom } from '../random';
 import { bounds, remap, remapClipped } from '../remap';
 
-export type TestpatternParams = {
+export type FragmentShiftParams = {
     gridSize: number; // N, points per side
     seed: number; // noise seed (a GH slider, so hashed as a float)
     iterations: number; // bit-mixing rounds, >= 1
@@ -47,7 +51,7 @@ export type TestpatternParams = {
 };
 
 /** Slider values saved in testpattern.gh. */
-export const TESTPATTERN_DEFAULTS: TestpatternParams = {
+export const FRAGMENT_SHIFT_DEFAULTS: FragmentShiftParams = {
     gridSize: 96,
     seed: 2,
     iterations: 20,
@@ -98,25 +102,25 @@ export type Noise = {
 };
 
 /** §2.1: per-point height noise from the GhPython "randomise" script, in grid order p = k*N + m. */
-export function noiseField(n: number, seed: number, iterations: number): Noise {
+export const noiseField = lastCall(function noiseField(n: number, seed: number, iterations: number): Noise {
     const s = Math.floor(4294967296 * new IronPythonRandom(seed, { float: true }).random());
     const a = new Float64Array(n * n);
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) a[i * n + j] = bitMix((s ^ i ^ j) >>> 0, iterations);
     const range = bounds(a);
     const c = a.map(v => remapClipped(v, range, [0, 1]));
     return { a, c, mid: (range[1] + range[0]) / 2 };
-}
+});
 
 /** §2.2: colour per point, hue 0, lightness c. 3 bytes per point. */
-export function pointColors(c: ArrayLike<number>, saturation: number): Uint8Array {
+export const pointColors = lastCall(function pointColors(c: ArrayLike<number>, saturation: number): Uint8Array {
     const out = new Uint8Array(c.length * 3);
     const rgb: Rgb = [0, 0, 0];
     for (let p = 0; p < c.length; p++) out.set(hslToRgb(0, saturation, c[p], rgb), p * 3);
     return out;
-}
+});
 
 /** §2.3: grid points lifted by `a` and pushed `offset` along the spiral direction at parameter c. */
-export function swirledGrid(n: number, noise: Noise, opts: { offset: number; winding: number; samples: number }): Float64Array {
+export const swirledGrid = lastCall(function swirledGrid(n: number, noise: Noise, opts: { offset: number; winding: number; samples: number }): Float64Array {
     const m = Math.max(1, Math.round(opts.samples));
     const spiral = new Float64Array((m + 1) * 3);
     for (let i = 0; i <= m; i++) {
@@ -140,10 +144,10 @@ export function swirledGrid(n: number, noise: Noise, opts: { offset: number; win
         }
     }
     return out;
-}
+});
 
 /** §2.5: random turn multiplier per point in {-steps..steps}, seeded by round(1000 c). */
-export function turnMultipliers(c: ArrayLike<number>, steps: number): Float64Array {
+export const turnMultipliers = lastCall(function turnMultipliers(c: ArrayLike<number>, steps: number): Float64Array {
     const cache = new Map<number, number>();
     const r = Float64Array.from(c, v => {
         const seed = roundAway(1000 * v);
@@ -153,7 +157,7 @@ export function turnMultipliers(c: ArrayLike<number>, steps: number): Float64Arr
     });
     const range = bounds(r);
     return r.map(v => roundAway(remap(v, range, [-steps, steps])));
-}
+});
 
 export type BumpBoxes = {
     /** Box centres, flat xyz. */
@@ -165,7 +169,7 @@ export type BumpBoxes = {
 };
 
 /** §2.6: the random bump boxes (Populate 3D in a rotated region, random half-sizes and weights). */
-export function bumpBoxes(o: {
+export const bumpBoxes = lastCall(function bumpBoxes(o: {
     count: number;
     weightCount: number;
     size: number;
@@ -198,10 +202,10 @@ export function bumpBoxes(o: {
         weights[j] = w[Math.min(j, o.weightCount - 1)];
     }
     return { centers: pairedCenters, halfSizes: pairedHalf, weights };
-}
+});
 
 /** §2.4–2.6: blend heights by growth, turn, lift and bump. Returns final points, flat xyz. */
-export function grow(
+export const grow = lastCall(function grow(
     swirled: Float64Array,
     noise: Noise,
     turns: Float64Array,
@@ -251,15 +255,15 @@ export function grow(
     const range = bounds(sum);
     for (let p = 0; p < count; p++) out[p * 3 + 2] += t * remap(sum[p], range, [-o.bumpHeight, o.bumpHeight]);
     return out;
-}
+});
 
 /** §2.7: links to the nearest neighbours (Proximity 3D, no max radius). */
-export function linkNeighbours(points: Float64Array, links: number, minLinkLength: number): Neighbours {
+export const linkNeighbours = lastCall(function linkNeighbours(points: Float64Array, links: number, minLinkLength: number): Neighbours {
     return proximity3d(points, { maxCount: links, minDist: minLinkLength });
-}
+});
 
 /** §2.7: link segments (6 floats each) coloured by the average of their end colours (3 bytes each). */
-export function linkSegments(points: Float64Array, nb: Neighbours, colors: Uint8Array) {
+export const linkSegments = lastCall(function linkSegments(points: Float64Array, nb: Neighbours, colors: Uint8Array) {
     const count = nb.indices.length;
     const segments = new Float32Array(count * 6);
     const segmentColors = new Uint8Array(count * 3);
@@ -275,9 +279,12 @@ export function linkSegments(points: Float64Array, nb: Neighbours, colors: Uint8
         }
     }
     return { segments, segmentColors };
-}
+});
 
-export type TestpatternGeometry = {
+/** Cube centres for rendering: the final points as Float32. */
+export const cubeCenters = lastCall((points: Float64Array): Float32Array => Float32Array.from(points));
+
+export type FragmentShiftGeometry = {
     /** Final point positions, flat xyz. */
     points: Float64Array;
     /** sRGB bytes per point. */
@@ -291,9 +298,9 @@ export type TestpatternGeometry = {
     cubes: { centers: Float32Array; size: number; colors: Uint8Array };
 };
 
-/** The whole definition in one call. */
-export function testpattern(params: Partial<TestpatternParams> = {}): TestpatternGeometry {
-    const p = { ...TESTPATTERN_DEFAULTS, ...params };
+/** The whole definition in one call. Reference-stable: equal params return the same object. */
+export function fragmentShift(params: Partial<FragmentShiftParams> = {}): FragmentShiftGeometry {
+    const p = { ...FRAGMENT_SHIFT_DEFAULTS, ...params };
     const n = Math.round(p.gridSize);
     const noise = noiseField(n, p.seed, Math.max(1, Math.round(p.iterations)));
     const colors = pointColors(noise.c, p.saturation);
@@ -310,8 +317,28 @@ export function testpattern(params: Partial<TestpatternParams> = {}): Testpatter
         regionHalfWidth: p.bumpRegionHalfWidth,
         regionRotation: p.bumpRegionRotation,
     });
-    const points = grow(swirled, noise, turns, boxes, p);
+    // Only grow's own params, so unrelated slider changes keep its cache.
+    const points = grow(swirled, noise, turns, boxes, {
+        growth: p.growth,
+        minHeight: p.minHeight,
+        blendTotal: p.blendTotal,
+        turnAmount: p.turnAmount,
+        turnCentre: p.turnCentre,
+        lift: p.lift,
+        bumpHeight: p.bumpHeight,
+    });
     const neighbours = linkNeighbours(points, Math.round(p.links), p.minLinkLength);
-    const { segments, segmentColors } = linkSegments(points, neighbours, colors);
-    return { points, colors, neighbours, segments, segmentColors, cubes: { centers: Float32Array.from(points), size: 2 * p.dotSize, colors } };
+    const links = linkSegments(points, neighbours, colors);
+    return geometry(points, colors, neighbours, links, cubeCenters(points), 2 * p.dotSize);
 }
+
+const geometry = lastCall(
+    (points: Float64Array, colors: Uint8Array, neighbours: Neighbours, links: ReturnType<typeof linkSegments>, centers: Float32Array, size: number): FragmentShiftGeometry => ({
+        points,
+        colors,
+        neighbours,
+        segments: links.segments,
+        segmentColors: links.segmentColors,
+        cubes: { centers, size, colors },
+    })
+);

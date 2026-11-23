@@ -16,7 +16,6 @@ export type NumberParam<K extends string = string> = BaseParam<K> & {
     kind: 'number' | 'int';
     min: number;
     max: number;
-    step?: number; // default: 1 for int, (max - min) / 100 for number
     default: number;
 };
 export type BoolParam<K extends string = string> = BaseParam<K> & { kind: 'bool'; default: boolean };
@@ -72,8 +71,14 @@ export function useParams<const S extends readonly ParamSpec[]>(schema: S): Para
     return useMemo(() => ({ schema, values, set, reset }) as ParamsState<S>, [schema, values, set, reset]);
 }
 
+// Ints step by 1. Continuous sliders get the power of ten at about 1/1000 of the range (0–1 → 0.001,
+// 0–0.01 → 0.00001), fine enough that dragging feels continuous; the readout shows that many decimals.
 export function stepOf(p: NumberParam): number {
-    return p.step ?? (p.kind === 'int' ? 1 : (p.max - p.min) / 100);
+    return p.kind === 'int' ? 1 : 10 ** Math.floor(Math.log10((p.max - p.min) / 1000));
+}
+
+export function decimalsOf(p: NumberParam): number {
+    return Math.max(0, Math.round(-Math.log10(stepOf(p))));
 }
 
 export function optionValue(o: SelectOption) {

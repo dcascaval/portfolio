@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bumpBoxes, noiseField, testpattern, TESTPATTERN_DEFAULTS, type TestpatternParams } from './testpattern';
+import { bumpBoxes, noiseField, fragmentShift, FRAGMENT_SHIFT_DEFAULTS, type FragmentShiftParams } from './fragmentShift';
 
 // Fixtures: dumps of a scratch copy of ghx/scripts/2018-05_testpattern/reference/tp_sim.py, with
 // its linear spiral replaced by the same clamped cubic spline the library uses (checked against
 // Rhino in verify/). They cover growth < 1 and quarter turns, which the GH captures do not.
 type Fixture = {
-    params: Partial<TestpatternParams>;
+    params: Partial<FragmentShiftParams>;
     s: number;
     a: number[];
     turns: number[];
@@ -21,7 +21,7 @@ type Fixture = {
     ssum: number[];
 };
 
-const dir = join(import.meta.dir, '../__fixtures__/testpattern');
+const dir = join(import.meta.dir, '../__fixtures__/fragment-shift');
 const fixtures = readdirSync(dir).map(f => [f, JSON.parse(readFileSync(join(dir, f), 'utf8')) as Fixture] as const);
 
 function maxAbsDiff(a: ArrayLike<number>, b: ArrayLike<number>) {
@@ -32,8 +32,8 @@ function maxAbsDiff(a: ArrayLike<number>, b: ArrayLike<number>) {
 }
 
 describe.each(fixtures)('tp_sim oracle %s', (_name, fx) => {
-    const geo = testpattern(fx.params);
-    const p = { ...TESTPATTERN_DEFAULTS, ...fx.params };
+    const geo = fragmentShift(fx.params);
+    const p = { ...FRAGMENT_SHIFT_DEFAULTS, ...fx.params };
 
     test('noise is bit-exact', () => {
         expect(Array.from(noiseField(p.gridSize, p.seed, p.iterations).a)).toEqual(fx.a);
@@ -67,7 +67,7 @@ describe.each(fixtures)('tp_sim oracle %s', (_name, fx) => {
 });
 
 describe('saved state (96×96), spec reference values', () => {
-    const geo = testpattern();
+    const geo = fragmentShift();
     const noise = noiseField(96, 2, 20);
 
     test('noise', () => {
@@ -80,5 +80,25 @@ describe('saved state (96×96), spec reference values', () => {
         expect(geo.points.length).toBe(9216 * 3);
         expect(geo.neighbours.indices.length).toBe(9216 * 15);
         expect(geo.cubes.size).toBe(0.012);
+    });
+});
+
+describe('stage caching', () => {
+    test('equal params return the same outputs; a change recomputes only downstream stages', () => {
+        const a = fragmentShift({ gridSize: 20 });
+        expect(fragmentShift({ gridSize: 20 })).toBe(a);
+
+        const b = fragmentShift({ gridSize: 20, growth: 0.5 });
+        expect(b.colors).toBe(a.colors);
+        expect(b.points).not.toBe(a.points);
+
+        const c = fragmentShift({ gridSize: 20, growth: 0.5, links: 6 });
+        expect(c.points).toBe(b.points);
+        expect(c.neighbours).not.toBe(b.neighbours);
+
+        const d = fragmentShift({ gridSize: 20, growth: 0.5, links: 6, dotSize: 0.01 });
+        expect(d.segments).toBe(c.segments);
+        expect(d.cubes.centers).toBe(c.cubes.centers);
+        expect(d.cubes.size).toBe(0.02);
     });
 });

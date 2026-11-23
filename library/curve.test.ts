@@ -17,11 +17,11 @@ test('two points give a straight line', () => {
     expect(c.pointAt(0.25)).toEqual([0.5, 1, 1.5]);
 });
 
-test('matches Rhino 9 Interpolate (chord knots) on the testpattern spiral, incl. end tangents', () => {
+test('matches Rhino 9 Interpolate (chord knots) on the fragment-shift spiral, incl. end tangents', () => {
     const m = 100;
     const pts = Array.from({ length: m + 1 }, (_, i) => [(i / m) * Math.cos((i / m) * 40), (i / m) * Math.sin((i / m) * 40), 0]).flat();
     const c = interpolatedCurve(pts);
-    // GH Evaluate Curve output from verify/fixtures/testpattern/grid16 (12 significant digits).
+    // GH Evaluate Curve output from verify/fixtures/fragment-shift/grid16 (12 significant digits).
     const p = c.pointAt(0.9999306784398098);
     expect(p[0]).toBeCloseTo(-0.665873418139, 11);
     expect(p[1]).toBeCloseTo(0.7459933336, 10);
