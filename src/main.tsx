@@ -1,8 +1,5 @@
 import { hydrateRoot } from 'react-dom/client';
-import App from './App';
-import CV from './CV';
+import { Root } from './Root';
 import './styles/globals.css';
 
-const Page = window.location.pathname.replace(/\/$/, '') === '/cv' ? CV : App;
-
-hydrateRoot(document.getElementById('root')!, <Page />);
+hydrateRoot(document.getElementById('root')!, <Root initialPath={window.location.pathname} />);

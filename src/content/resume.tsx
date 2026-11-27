@@ -22,9 +22,9 @@ const entries: TimelineEntry[] = [
     {
         organization: 'Branch',
         roles: [
-            { title: 'Director of Software Engineering', dates: '2026–present' },
-            { title: 'Technical Lead', dates: '2024–2025' },
-            { title: 'Software Developer', dates: '2023–2024' },
+            { title: 'Director of Software Engineering', dates: '2025-2026' },
+            { title: 'Technical Lead', dates: '2024-2025' },
+            { title: 'Software Developer', dates: '2023-2024' },
         ],
         children: (
             <>
@@ -35,8 +35,8 @@ const entries: TimelineEntry[] = [
                     about them in the Projects page.
                 </P>
                 <P>
-                    I lead the technical side of Branch, directing the development team and work on the core product. In addition to managing, I
-                    design and execute technical features, spanning the spectrum from graphics and display infrastructure to data integrity to new
+                    I led the technical side of Branch, directing the development team and work on the core product. In addition to managing, I
+                    designed and executed technical features, spanning the spectrum from graphics and display infrastructure to data integrity to new
                     parametric modeling primitives and relationship systems.
                 </P>
             </>
@@ -44,7 +44,7 @@ const entries: TimelineEntry[] = [
     },
     {
         organization: 'University of Washington',
-        roles: [{ title: 'PhD Candidate', dates: '2020–2023' }],
+        roles: [{ title: 'PhD Candidate', dates: '2020-2023' }],
         children: (
             <ul className='list-disc space-y-2 pl-4'>
                 <li>
@@ -64,7 +64,7 @@ const entries: TimelineEntry[] = [
     },
     {
         organization: 'Join',
-        roles: [{ title: 'Software Engineer', dates: '2019–2020' }],
+        roles: [{ title: 'Software Engineer', dates: '2019-2020' }],
         children: (
             <>
                 <P>
@@ -107,7 +107,7 @@ const entries: TimelineEntry[] = [
     },
     {
         organization: 'Carnegie Mellon',
-        roles: [{ title: 'Teaching & Research Assistant', dates: '2016–2019' }],
+        roles: [{ title: 'Teaching & Research Assistant', dates: '2016-2019' }],
         children: (
             <>
                 <P>

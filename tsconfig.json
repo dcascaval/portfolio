@@ -12,9 +12,10 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@lib/*": ["./library/*"]
     }
   },
-  "include": ["src", "vite.config.ts", "prerender.tsx", "vite-env.d.ts"],
+  "include": ["src", "library", "vite.config.ts", "prerender.tsx", "vite-env.d.ts"],
   "exclude": ["node_modules", "dist"]
 }
