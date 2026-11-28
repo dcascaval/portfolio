@@ -55,7 +55,7 @@ export const projects = (
     <>
         <Project
             title='Branch Concept'
-            year='2025–2026'
+            year='2025-2026'
             description='Real-time Interactive Structural Concept Design.'
             image={<Regular href='/branch-concept.webp' priority={true} invert={false} width={2756} height={760} />}
             link={{ href: 'https://branch3d.com', label: 'Public Beta', kind: 'site' }}>
@@ -67,9 +67,10 @@ export const projects = (
                 let users not only have agents manipulate their design, but also use agent-generated code to extend the tool itself.
             </P>
             <P>
-                I currently lead the development team. The stack extends beyond Typescript to include WebGPU for high-performance local analysis, and
-                maintains a simple Postgres backend for user authentication and design sharing -- but the core still aims to be a snappy, local-first
-                app. The project is currently in private alpha with a small group of architects and engineers.
+                I wrote the initial versions of Branch Concept, and built and lead the development team to take it further. Concept is a heavy
+                client-side app, with most computation in Typescript with WebGPU for high-performance local analysis. Cloud features are only used for
+                persistence and sharing, the core modeling, editing, and analysis loop is snappy and local. The project is currently in public beta
+                for architects and engineers.
             </P>
         </Project>
 
@@ -89,13 +90,11 @@ export const projects = (
             </P>
             <P>
                 While on the {Branch} team, I was the architect and lead developer behind the app. I implemented all of the 3D geometry, interactions,
-                structural computation, and carbon system in a 2.5 month spike to validate our product thesis for Branch Concept. Written in pure
-                Typescript using React Three Fiber, the app runs entirely client-side and local-first: the only feature that uses or needs a server is
-                the ability to share designs between users. The project contained a number of interesting challenges necessitates by its performance
-                and graphical polish goals --- fast rendering of dynamically-changing geometry, transparent rendering, real-time dynamic outlines and
+                structural computations, and carbon system in a 2.5 month spike to validate our product thesis for Branch Concept. Written in pure
+                Typescript using React Three Fiber, the app runs entirely client-side. The project posed interesting challenges due to its performance
+                and graphical ambitions --- fast rendering of dynamically-changing geometry, transparent rendering, real-time dynamic outlines and
                 soft-shadows, and a custom action system on top of React Three Fiber's events. Branch Concept Lite is entirely free, no login
-                required, and maintains a small but loyal following of architects and engineers who, despite its approximate nature, use it to inform
-                real-world design direction.
+                required, and maintains a small following of architects and engineers who are able to use it to get high-level design feedback.
             </P>
         </Project>
         <Project
@@ -105,18 +104,18 @@ export const projects = (
             link={{ href: 'https://structurecraft.com', label: 'StructureCraft', kind: 'site' }}>
             <P>
                 Branch Detailing came from {StructureCraft}'s need to scale their mass-timber fabrication detailing process. StructureCraft operates
-                under a unique, vertically-integrated engineer-build model, where they'll both design and fabricate mass-timber buildings. This allows
-                for optimized designs that make optimal use of mass-timber products, leading to beautiful and efficient structures. In order to make
-                that a reality, they need high-fidelity building models, down to the individual fastener and countersink, to be able to generate
-                fabrication-ready drawings and CNC files.
+                under a unique, vertically-integrated engineer-build model, where they both design and fabricate mass-timber buildings. This results
+                in optimized designs that make efficient use of mass-timber products, leading to highly performant structures. In order to do this,
+                they need high-fidelity building models, down to the individual fastener and countersink, to produce fabrication-ready drawings and
+                CNC files.
             </P>
             <P>
                 Branch Detailing is written in C# as a plug-in into Rhino. During my time at StructureCraft, I was the technical lead on the team and
                 contributed major components to its development, including interactive manipulation of dynamically-generated Rhino geometry; a custom
                 undo/redo system responding to Rhino's native interactions; algorithms for identifying and auditing differences between unique
                 building components; dynamic blocks that allow parametric, reactive relationships to other elements; a high-performance graphics
-                pipeline, and query language for filtering and selecting modeled elements. Branch Detailing is now used to generate fabrication models
-                for all of StructureCraft's fabrication projects, and has been used to detail over 1M+ square feet of mass-timber construction.
+                pipeline, and query language for filtering and selecting modeled elements at scale. Branch Detailing is now used to generate
+                fabrication models for all projects StructureCraft fabricates, and has detailed 1M+ square feet of mass-timber construction.
             </P>
         </Project>
 
