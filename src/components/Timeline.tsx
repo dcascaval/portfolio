@@ -9,8 +9,8 @@ export type TimelineEntry = {
     children: ReactNode;
 };
 
-// Entry becomes "current" once its top crosses this fraction of the viewport.
-const ANCHOR = 0.4;
+// Current entry = last one whose top is above the anchor. Anchor = mouse Y.
+// If no mouse (e.g. touch/keyboard), we use scroll progress.
 
 export const Timeline = ({ entries }: { entries: TimelineEntry[] }) => {
     const [active, setActive] = useState(0);
@@ -22,6 +22,7 @@ export const Timeline = ({ entries }: { entries: TimelineEntry[] }) => {
 
     useEffect(() => {
         let raf = 0;
+        let mouseY: number | null = null;
 
         const nodeCenter = (i: number) => {
             const n = nodeRefs.current[i];
@@ -33,15 +34,16 @@ export const Timeline = ({ entries }: { entries: TimelineEntry[] }) => {
         const update = () => {
             raf = 0;
             const items = itemRefs.current;
-            const anchor = window.innerHeight * ANCHOR;
+            let anchor = mouseY;
+            if (anchor === null) {
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                const p = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+                anchor = window.innerHeight * p;
+            }
             let idx = 0;
             items.forEach((el, i) => {
                 if (el && el.getBoundingClientRect().top <= anchor) idx = i;
             });
-            const doc = document.documentElement;
-            if (window.innerHeight + window.scrollY >= doc.scrollHeight - 4) {
-                idx = items.length - 1;
-            }
             setActive(idx);
 
             // Line spans first node -> last node; fill reaches the active node.
@@ -62,11 +64,19 @@ export const Timeline = ({ entries }: { entries: TimelineEntry[] }) => {
             if (!raf) raf = requestAnimationFrame(update);
         };
 
+        const onPointer = (e: PointerEvent) => {
+            if (e.pointerType !== 'mouse') return;
+            mouseY = e.clientY;
+            schedule();
+        };
+
         update();
+        window.addEventListener('pointermove', onPointer, { passive: true });
         window.addEventListener('scroll', schedule, { passive: true });
         window.addEventListener('resize', schedule);
         return () => {
             cancelAnimationFrame(raf);
+            window.removeEventListener('pointermove', onPointer);
             window.removeEventListener('scroll', schedule);
             window.removeEventListener('resize', schedule);
         };
